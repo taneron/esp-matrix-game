@@ -38,8 +38,42 @@ struct DotPair
 {
   Point start;
   Point end;
+  char colorCode; // Use a char code for color
+};
+
+// Color code map
+struct ColorEntry
+{
+  char code;
   CRGB color;
 };
+
+const ColorEntry colorMap[] = {
+    {'R', CRGB::Red},
+    {'G', CRGB::Green},
+    {'B', CRGB::Blue},
+    {'Y', CRGB::Yellow},
+    {'C', CRGB::Cyan},
+    {'M', CRGB::Magenta},
+    {'O', CRGB::Orange},
+    {'P', CRGB::Purple},
+    {'b', CRGB::Black},
+    {'W', CRGB::White},
+    {'L', CRGB::Lime},
+    // Add more as needed
+};
+
+const int NUM_COLORS = sizeof(colorMap) / sizeof(ColorEntry);
+
+CRGB getColor(char code)
+{
+  for (int i = 0; i < NUM_COLORS; ++i)
+  {
+    if (colorMap[i].code == code)
+      return colorMap[i].color;
+  }
+  return CRGB::Black; // Default/fallback
+}
 
 void drawGrid(); // Forward declaration
 void loadLevel(int levelNum);
@@ -51,35 +85,41 @@ void detectRotation(int xVal, int yVal, int xDeviation, int yDeviation,
 // Converted from your Python source. Add more levels here!
 const DotPair levels[][MAX_DOT_PAIRS] = {
     // Level 0 - Warm-up: only one color pair
-    {{{0, 0}, {5, 5}, CRGB::Red},
-     {{0, 0}, {0, 0}, CRGB::Black},
-     {{0, 0}, {0, 0}, CRGB::Black},
-     {{0, 0}, {0, 0}, CRGB::Black},
-     {{0, 0}, {0, 0}, CRGB::Black},
-     {{0, 0}, {0, 0}, CRGB::Black},
-     {{0, 0}, {0, 0}, CRGB::Black},
-     {{0, 0}, {0, 0}, CRGB::Black}},
+    {{{0, 0}, {5, 5}, 'R'},
+     {{0, 0}, {0, 0}, 'b'},
+     {{0, 0}, {0, 0}, 'b'},
+     {{0, 0}, {0, 0}, 'b'},
+     {{0, 0}, {0, 0}, 'b'},
+     {{0, 0}, {0, 0}, 'b'},
+     {{0, 0}, {0, 0}, 'b'},
+     {{0, 0}, {0, 0}, 'b'}},
     // Level 1
-    {{{0, 4}, {5, 5}, CRGB::Red},
-     {{1, 5}, {2, 6}, CRGB::Green},
-     {{1, 7}, {3, 4}, CRGB::Blue},
-     {{2, 5}, {4, 4}, CRGB::Yellow},
-     {{7, 1}, {3, 6}, CRGB::Purple}},
+    {{{0, 4}, {5, 5}, 'R'},
+     {{1, 5}, {2, 6}, 'G'},
+     {{1, 7}, {3, 4}, 'B'},
+     {{2, 5}, {4, 4}, 'Y'},
+     {{7, 1}, {3, 6}, 'P'},
+     {{0, 0}, {0, 0}, 'b'},
+     {{0, 0}, {0, 0}, 'b'},
+     {{0, 0}, {0, 0}, 'b'}},
     // Level 2
-    {{{0, 1}, {3, 0}, CRGB::Red},
-     {{0, 3}, {3, 4}, CRGB::Green},
-     {{1, 6}, {5, 6}, CRGB::Blue},
-     {{3, 3}, {7, 3}, CRGB::Yellow},
-     {{5, 0}, {7, 1}, CRGB::Cyan},
-     {{7, 2}, {7, 4}, CRGB::Orange}},
+    {{{0, 1}, {3, 0}, 'R'},
+     {{0, 3}, {3, 4}, 'G'},
+     {{1, 6}, {5, 6}, 'B'},
+     {{3, 3}, {7, 3}, 'Y'},
+     {{5, 0}, {7, 1}, 'C'},
+     {{7, 2}, {7, 4}, 'O'},
+     {{0, 0}, {0, 0}, 'b'},
+     {{0, 0}, {0, 0}, 'b'}},
     // Level 3
-    {{{0, 2}, {6, 2}, CRGB::Red},
-     {{1, 4}, {1, 6}, CRGB::Green},
-     {{2, 3}, {4, 3}, CRGB::Blue},
-     {{4, 4}, {4, 7}, CRGB::Yellow},
-     {{4, 5}, {5, 4}, CRGB::Cyan},
-     {{5, 7}, {7, 6}, CRGB::Orange},
-     {{7, 7}, {6, 0}, CRGB::Purple}},
+    {{{0, 2}, {6, 2}, 'R'},
+     {{1, 4}, {1, 6}, 'G'},
+     {{2, 3}, {4, 3}, 'B'},
+     {{4, 4}, {4, 7}, 'Y'},
+     {{4, 5}, {5, 4}, 'C'},
+     {{5, 7}, {7, 6}, 'O'},
+     {{7, 7}, {6, 0}, 'P'},
+     {{0, 0}, {0, 0}, 'b'}},
     // Add up to 36 levels here...
 };
 const int TOTAL_LEVELS = 3; // Update this as you add more levels
@@ -146,7 +186,7 @@ void loadLevel(int levelNum)
   numDotPairs = 0;
   for (int i = 0; i < MAX_DOT_PAIRS; i++)
   {
-    if (levels[levelNum][i].color == CRGB::Black)
+    if (getColor(levels[levelNum][i].colorCode) == CRGB::Black)
       break;
     numDotPairs++;
   }
@@ -154,8 +194,9 @@ void loadLevel(int levelNum)
   for (int i = 0; i < numDotPairs; i++)
   {
     const DotPair p = levels[levelNum][i];
-    gameGrid[p.start.r][p.start.c] = p.color;
-    gameGrid[p.end.r][p.end.c] = p.color;
+    CRGB color = getColor(p.colorCode);
+    gameGrid[p.start.r][p.start.c] = color;
+    gameGrid[p.end.r][p.end.c] = color;
     currentPositions[i] = p.start;
     pathComplete[i] = false;
   }
@@ -189,7 +230,7 @@ void findNextIncompletePath()
 
 void clearCurrentPath()
 {
-  CRGB activeColor = levels[currentLevel][activeDotIndex].color;
+  CRGB activeColor = getColor(levels[currentLevel][activeDotIndex].colorCode);
   for (int r = 0; r < MATRIX_HEIGHT; r++)
   {
     for (int c = 0; c < MATRIX_WIDTH; c++)
@@ -328,7 +369,7 @@ void handleInput()
     return;
   }
 
-  CRGB activeColor = levels[currentLevel][activeDotIndex].color;
+  CRGB activeColor = getColor(levels[currentLevel][activeDotIndex].colorCode);
   Point endPoint = levels[currentLevel][activeDotIndex].end;
 
   // Check if next spot is the destination
@@ -469,7 +510,7 @@ void loop()
       else
       {
         gameGrid[cursorPos.r][cursorPos.c] =
-            levels[currentLevel][activeDotIndex].color;
+            getColor(levels[currentLevel][activeDotIndex].colorCode);
       }
     }
   }
