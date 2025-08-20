@@ -96,14 +96,15 @@ unsigned long lastBlinkTime = 0;
 // Adjust this if your matrix has a serpentine layout
 int XY(int x, int y)
 {
-  if (y % 2 == 1)
-  { // Odd rows run right to left
-    return (y * MATRIX_WIDTH) + (MATRIX_WIDTH - 1 - x);
-  }
-  else
-  { // Even rows run left to right
-    return (y * MATRIX_WIDTH) + x;
-  }
+  // return (y * MATRIX_WIDTH) + (MATRIX_WIDTH - 1 - x);
+
+  // if (y % 2 == 1)
+  // { // Odd rows run right to left
+  // }
+  // else
+  // { // Even rows run left to right
+  return (y * MATRIX_WIDTH) + x;
+  // }
 }
 
 void debugPixelSweep()
