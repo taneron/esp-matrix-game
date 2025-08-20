@@ -1,3 +1,12 @@
+/*
+ * Complete the Paths Game for ESP32
+ *
+ * Guide each colored dot to its matching endpoint by drawing paths on an 8x8 LED matrix.
+ * Use the joystick to move the active dot and connect all pairs without crossing paths.
+ * Press the button to clear the current path if needed.
+ * The current dot blinks to indicate which path is active.
+ * Advance through multiple levels of increasing difficulty.
+ */
 #include <FastLED.h>
 
 // -- Hardware Pins --
@@ -17,6 +26,7 @@ CRGB leds[NUM_LEDS];
 #define JOYSTICK_DEADZONE 1000 // Joystick sensitivity threshold
 #define MOVE_DELAY 200         // Milliseconds between moves
 
+#define BRIGHTNESS 1 // Initial brightness level (0-255)
 // -- Data Structures --
 struct Point
 {
@@ -34,12 +44,15 @@ struct DotPair
 // -- Level Data --
 // Converted from your Python source. Add more levels here!
 const DotPair levels[][MAX_DOT_PAIRS] = {
-    // Level 0
-    {{{0, 0}, {5, 5}, CRGB::Red},
-     {{1, 5}, {2, 6}, CRGB::Green},
-     {{1, 7}, {3, 4}, CRGB::Blue},
-     {{2, 5}, {4, 4}, CRGB::Yellow},
-     {{7, 1}, {3, 6}, CRGB::Purple}},
+    // Level 0 - Warm-up: only one color pair
+    {{{0, 0}, {1, 1}, CRGB::Red},
+     {{0, 0}, {0, 0}, CRGB::Black},
+     {{0, 0}, {0, 0}, CRGB::Black},
+     {{0, 0}, {0, 0}, CRGB::Black},
+     {{0, 0}, {0, 0}, CRGB::Black},
+     {{0, 0}, {0, 0}, CRGB::Black},
+     {{0, 0}, {0, 0}, CRGB::Black},
+     {{0, 0}, {0, 0}, CRGB::Black}},
     // Level 1
     {{{0, 4}, {5, 5}, CRGB::Red},
      {{1, 5}, {2, 6}, CRGB::Green},
@@ -94,7 +107,6 @@ int XY(int x, int y)
 void loadLevel(int levelNum)
 {
   FastLED.clear();
-  // brightness
 
   memset(gameGrid, 0, sizeof(gameGrid)); // Clear the grid memory
 
@@ -186,39 +198,87 @@ void handleInput()
 {
   int xVal = analogRead(JOYSTICK_X_PIN);
   int yVal = analogRead(JOYSTICK_Y_PIN);
+  Serial.print("Joystick X: ");
+  Serial.print(xVal);
+  Serial.print("  Y: ");
+  Serial.println(yVal);
 
   int dx = 0, dy = 0;
 
+  // Determine axis movement, prioritizing the axis with the largest deviation from center
+  int xDeviation = 0, yDeviation = 0;
   if (xVal < JOYSTICK_DEADZONE)
-    dx = -1;
-  if (xVal > (4095 - JOYSTICK_DEADZONE))
-    dx = 1;
-  if (yVal < JOYSTICK_DEADZONE)
-    dy = -1;
-  if (yVal > (4095 - JOYSTICK_DEADZONE))
-    dy = 1;
+    xDeviation = abs(xVal - 0);
+  else if (xVal > (4095 - JOYSTICK_DEADZONE))
+    xDeviation = abs(xVal - 4095);
 
-  // Prioritize one direction if both are active
-  if (dx != 0)
+  if (yVal < JOYSTICK_DEADZONE)
+    yDeviation = abs(yVal - 0);
+  else if (yVal > (4095 - JOYSTICK_DEADZONE))
+    yDeviation = abs(yVal - 4095);
+
+  Serial.print("xDeviation: ");
+  Serial.print(xDeviation);
+  Serial.print("  yDeviation: ");
+  Serial.println(yDeviation);
+
+  if (xDeviation > yDeviation && xDeviation > 0)
+  {
+    // Invert X axis: left = +1, right = -1
+    dx = (xVal < JOYSTICK_DEADZONE) ? -1 : 1;
     dy = 0;
+    Serial.println("Moving on X axis");
+  }
+  else if (yDeviation > 0)
+  {
+    dy = (yVal < JOYSTICK_DEADZONE) ? 1 : -1;
+    dx = 0;
+    Serial.println("Moving on Y axis");
+  }
+
+  Serial.print("dx: ");
+  Serial.print(dx);
+  Serial.print("  dy: ");
+  Serial.println(dy);
 
   if (dx == 0 && dy == 0)
+  {
+    Serial.println("No input detected, returning.");
     return; // No input
+  }
 
   // Check if enough time has passed since the last move
   if (millis() - lastMoveTime < MOVE_DELAY)
+  {
+    Serial.println("Move delay not elapsed, returning.");
     return;
+  }
   lastMoveTime = millis();
 
   if (pathComplete[activeDotIndex])
+  {
+    Serial.println("Path already complete, returning.");
     return; // Don't move a completed path
+  }
 
   Point currentPos = currentPositions[activeDotIndex];
   Point nextPos = {(uint8_t)(currentPos.r + dy), (uint8_t)(currentPos.c + dx)};
+  Serial.print("CurrentPos: (");
+  Serial.print(currentPos.r);
+  Serial.print(", ");
+  Serial.print(currentPos.c);
+  Serial.print(")  NextPos: (");
+  Serial.print(nextPos.r);
+  Serial.print(", ");
+  Serial.print(nextPos.c);
+  Serial.println(")");
 
   // Boundary check
   if (nextPos.r >= MATRIX_HEIGHT || nextPos.c >= MATRIX_WIDTH)
+  {
+    Serial.println("Next position out of bounds, returning.");
     return;
+  }
 
   CRGB activeColor = levels[currentLevel][activeDotIndex].color;
   Point endPoint = levels[currentLevel][activeDotIndex].end;
@@ -269,7 +329,7 @@ void setup()
   pinMode(BUTTON_PIN, INPUT_PULLUP);
 
   FastLED.addLeds<WS2812, LED_PIN, GRB>(leds, NUM_LEDS);
-  FastLED.setBrightness(3); // Start low to protect your eyes and power supply
+  FastLED.setBrightness(BRIGHTNESS); // Start low to protect your eyes and power supply
 
   loadLevel(currentLevel);
 }
