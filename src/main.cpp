@@ -42,12 +42,16 @@ struct DotPair
 };
 
 void drawGrid(); // Forward declaration
+void loadLevel(int levelNum);
+void detectRotation(int xVal, int yVal, int xDeviation, int yDeviation,
+                    int &lastDirection, int &rotationStep,
+                    unsigned long &lastRotationTime, int &clockwiseCount);
 
 // -- Level Data --
 // Converted from your Python source. Add more levels here!
 const DotPair levels[][MAX_DOT_PAIRS] = {
     // Level 0 - Warm-up: only one color pair
-    {{{0, 0}, {1, 1}, CRGB::Red},
+    {{{0, 0}, {5, 5}, CRGB::Red},
      {{0, 0}, {0, 0}, CRGB::Black},
      {{0, 0}, {0, 0}, CRGB::Black},
      {{0, 0}, {0, 0}, CRGB::Black},
@@ -209,6 +213,12 @@ void clearCurrentPath()
   currentPositions[activeDotIndex] = levels[currentLevel][activeDotIndex].start;
 }
 
+void restartCurrentLevel()
+{
+  loadLevel(currentLevel);
+  // Optionally reset any additional state here if needed
+}
+
 void levelCompleteAnimation()
 {
   for (int i = 0; i < 3; i++)
@@ -224,6 +234,11 @@ void levelCompleteAnimation()
 
 void handleInput()
 {
+  static int lastDirection = -1; // 0=right,1=down,2=left,3=up
+  static int rotationStep = 0;
+  static unsigned long lastRotationTime = 0;
+  static int clockwiseCount = 0;
+
   int xVal = analogRead(JOYSTICK_X_PIN);
   int yVal = analogRead(JOYSTICK_Y_PIN);
   Serial.print("Joystick X: ");
@@ -250,6 +265,11 @@ void handleInput()
   Serial.print("  yDeviation: ");
   Serial.println(yDeviation);
 
+  detectRotation(xVal, yVal, xDeviation, yDeviation,
+                 lastDirection, rotationStep,
+                 lastRotationTime, clockwiseCount);
+
+  // The rest of the function is unchanged (original movement logic)
   if (xDeviation > yDeviation && xDeviation > 0)
   {
     // Invert X axis: left = +1, right = -1
@@ -348,6 +368,64 @@ void handleInput()
     // Move to the new position and set it to the active color
     gameGrid[nextPos.r][nextPos.c] = activeColor;
     currentPositions[activeDotIndex] = nextPos;
+  }
+}
+
+void detectRotation(int xVal, int yVal, int xDeviation, int yDeviation,
+                    int &lastDirection, int &rotationStep,
+                    unsigned long &lastRotationTime, int &clockwiseCount)
+{
+  // Detect joystick direction (right, down, left, up)
+  int direction = -1;
+  if (xDeviation > yDeviation && xDeviation > 0)
+  {
+    direction = (xVal < JOYSTICK_DEADZONE) ? 2 : 0; // left : right
+  }
+  else if (yDeviation > 0)
+  {
+    direction = (yVal < JOYSTICK_DEADZONE) ? 1 : 3; // down : up
+  }
+
+  // Clockwise order: right(0) -> down(1) -> left(2) -> up(3) -> right(0) ...
+  if (direction != -1 && direction != lastDirection)
+  {
+    unsigned long now = millis();
+    if (now - lastRotationTime > 1500)
+    {
+      // Too slow, reset
+      rotationStep = 0;
+      clockwiseCount = 0;
+    }
+    lastRotationTime = now;
+
+    if ((lastDirection == -1 && direction == 0) ||
+        (lastDirection != -1 && direction == (lastDirection + 1) % 4))
+    {
+      rotationStep++;
+      if (rotationStep == 4)
+      {
+        clockwiseCount++;
+        Serial.print("Clockwise rotation detected! Count: ");
+        Serial.println(clockwiseCount);
+        rotationStep = 0;
+        if (clockwiseCount == 1)
+        {
+          clearCurrentPath();
+        }
+        else if (clockwiseCount == 2)
+        {
+          restartCurrentLevel();
+          clockwiseCount = 0; // Reset after restart
+        }
+      }
+    }
+    else
+    {
+      // Not a valid next step, reset
+      rotationStep = (direction == 0) ? 1 : 0;
+      clockwiseCount = 0;
+    }
+    lastDirection = direction;
   }
 }
 
