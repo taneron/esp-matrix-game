@@ -81,6 +81,8 @@ void loadLevel(int levelNum);
 void detectRotation(int xVal, int yVal, int xDeviation, int yDeviation,
                     int &lastDirection, int &rotationStep,
                     unsigned long &lastRotationTime, int &clockwiseCount);
+void showLevelNumber(int level);
+void drawDigit(int digit, int c, int r, CRGB color);
 
 /*
  * -- Level Data --
@@ -554,6 +556,59 @@ int XY(int x, int y)
   // }
 }
 
+// Font data for 3x5 digits
+const byte digits[10][5] = {
+    {0b111, 0b101, 0b101, 0b101, 0b111}, // 0
+    {0b010, 0b110, 0b010, 0b010, 0b111}, // 1
+    {0b111, 0b001, 0b111, 0b100, 0b111}, // 2
+    {0b111, 0b001, 0b111, 0b001, 0b111}, // 3
+    {0b101, 0b101, 0b111, 0b001, 0b001}, // 4
+    {0b111, 0b100, 0b111, 0b001, 0b111}, // 5
+    {0b111, 0b100, 0b111, 0b101, 0b111}, // 6
+    {0b111, 0b001, 0b010, 0b100, 0b100}, // 7
+    {0b111, 0b101, 0b111, 0b101, 0b111}, // 8
+    {0b111, 0b101, 0b111, 0b001, 0b111}  // 9
+};
+
+void drawDigit(int digit, int c, int r, CRGB color)
+{
+  for (int i = 0; i < 5; i++)
+  { // 5 rows
+    byte rowData = digits[digit][i];
+    for (int j = 0; j < 3; j++)
+    { // 3 columns
+      if ((rowData >> (2 - j)) & 1)
+      {
+        if ((r + i < MATRIX_HEIGHT) && (c + j < MATRIX_WIDTH))
+        {
+          gameGrid[r + i][c + j] = color;
+        }
+      }
+    }
+  }
+}
+
+void showLevelNumber(int level)
+{
+  FastLED.clear();
+  // set every pixel to black
+  for (int r = 0; r < MATRIX_HEIGHT; r++)
+  {
+    for (int c = 0; c < MATRIX_WIDTH; c++)
+    {
+      gameGrid[r][c] = CRGB::Black;
+    }
+  }
+  int tens = level / 10;
+  int ones = level % 10;
+
+  // Always show two digits
+  drawDigit(tens, 1, 2, CRGB::Red);
+  drawDigit(ones, 5, 2, CRGB::Red);
+  drawGrid();
+  delay(1500);
+}
+
 void debugPixelSweep()
 {
   // Set all pixels to black
@@ -581,6 +636,8 @@ void debugPixelSweep()
 
 void loadLevel(int levelNum)
 {
+  showLevelNumber(levelNum + 1);
+
   FastLED.clear();
 
   memset(gameGrid, 0, sizeof(gameGrid)); // Clear the grid memory
