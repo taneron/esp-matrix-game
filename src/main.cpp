@@ -255,6 +255,9 @@ void handleInput()
   // Check if next spot is empty
   if (gameGrid[nextPos.r][nextPos.c] == CRGB::Black)
   {
+    // Always restore the previous position to the active color (in case it was black due to blinking)
+    gameGrid[currentPos.r][currentPos.c] = activeColor;
+    // Move to the new position and set it to the active color
     gameGrid[nextPos.r][nextPos.c] = activeColor;
     currentPositions[activeDotIndex] = nextPos;
   }
@@ -266,7 +269,7 @@ void setup()
   pinMode(BUTTON_PIN, INPUT_PULLUP);
 
   FastLED.addLeds<WS2812, LED_PIN, GRB>(leds, NUM_LEDS);
-  FastLED.setBrightness(5); // Start low to protect your eyes and power supply
+  FastLED.setBrightness(3); // Start low to protect your eyes and power supply
 
   loadLevel(currentLevel);
 }
