@@ -41,6 +41,8 @@ struct DotPair
   CRGB color;
 };
 
+void drawGrid(); // Forward declaration
+
 // -- Level Data --
 // Converted from your Python source. Add more levels here!
 const DotPair levels[][MAX_DOT_PAIRS] = {
@@ -101,6 +103,31 @@ int XY(int x, int y)
   else
   { // Even rows run left to right
     return (y * MATRIX_WIDTH) + x;
+  }
+}
+
+void debugPixelSweep()
+{
+  // Set all pixels to black
+  for (int r = 0; r < MATRIX_HEIGHT; r++)
+  {
+    for (int c = 0; c < MATRIX_WIDTH; c++)
+    {
+      gameGrid[r][c] = CRGB::Black;
+    }
+  }
+  drawGrid();
+  delay(500);
+
+  // Sweep through all pixels, turning each one red in sequence
+  for (int r = 0; r < MATRIX_HEIGHT; r++)
+  {
+    for (int c = 0; c < MATRIX_WIDTH; c++)
+    {
+      gameGrid[r][c] = CRGB::Red;
+      drawGrid();
+      delay(100);
+    }
   }
 }
 
@@ -330,6 +357,8 @@ void setup()
 
   FastLED.addLeds<WS2812, LED_PIN, GRB>(leds, NUM_LEDS);
   FastLED.setBrightness(BRIGHTNESS); // Start low to protect your eyes and power supply
+
+  debugPixelSweep(); // Debug routine: sweep red pixel across all positions
 
   loadLevel(currentLevel);
 }
