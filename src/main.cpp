@@ -663,7 +663,7 @@ void drawGrid()
   {
     for (int c = 0; c < MATRIX_WIDTH; c++)
     {
-      leds[XY(c, r)] = gameGrid[r][c];
+      leds[XY(c, r)] = gameGrid[(MATRIX_WIDTH - 1) - c][r];
     }
   }
   FastLED.show();
