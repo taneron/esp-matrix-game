@@ -50,6 +50,7 @@ struct ColorEntry
 
 const ColorEntry colorMap[] = {
     {'R', CRGB::Red},
+
     {'G', CRGB::Green},
     {'B', CRGB::Blue},
     {'Y', CRGB::Yellow},
@@ -57,7 +58,7 @@ const ColorEntry colorMap[] = {
     {'M', CRGB::Magenta},
     {'O', CRGB::Orange},
     {'P', CRGB::Purple},
-    {'b', CRGB::Black},
+    {'-', CRGB::Black},
     {'W', CRGB::White},
     {'L', CRGB::Lime},
     // Add more as needed
@@ -81,48 +82,450 @@ void detectRotation(int xVal, int yVal, int xDeviation, int yDeviation,
                     int &lastDirection, int &rotationStep,
                     unsigned long &lastRotationTime, int &clockwiseCount);
 
-// -- Level Data --
-// Converted from your Python source. Add more levels here!
-const DotPair levels[][MAX_DOT_PAIRS] = {
-    // Level 0 - Warm-up: only one color pair
-    {{{0, 0}, {5, 5}, 'R'},
-     {{0, 0}, {0, 0}, 'b'},
-     {{0, 0}, {0, 0}, 'b'},
-     {{0, 0}, {0, 0}, 'b'},
-     {{0, 0}, {0, 0}, 'b'},
-     {{0, 0}, {0, 0}, 'b'},
-     {{0, 0}, {0, 0}, 'b'},
-     {{0, 0}, {0, 0}, 'b'}},
-    // Level 1
-    {{{0, 4}, {5, 5}, 'R'},
-     {{1, 5}, {2, 6}, 'G'},
-     {{1, 7}, {3, 4}, 'B'},
-     {{2, 5}, {4, 4}, 'Y'},
-     {{7, 1}, {3, 6}, 'P'},
-     {{0, 0}, {0, 0}, 'b'},
-     {{0, 0}, {0, 0}, 'b'},
-     {{0, 0}, {0, 0}, 'b'}},
-    // Level 2
-    {{{0, 1}, {3, 0}, 'R'},
-     {{0, 3}, {3, 4}, 'G'},
-     {{1, 6}, {5, 6}, 'B'},
-     {{3, 3}, {7, 3}, 'Y'},
-     {{5, 0}, {7, 1}, 'C'},
-     {{7, 2}, {7, 4}, 'O'},
-     {{0, 0}, {0, 0}, 'b'},
-     {{0, 0}, {0, 0}, 'b'}},
-    // Level 3
-    {{{0, 2}, {6, 2}, 'R'},
-     {{1, 4}, {1, 6}, 'G'},
-     {{2, 3}, {4, 3}, 'B'},
-     {{4, 4}, {4, 7}, 'Y'},
-     {{4, 5}, {5, 4}, 'C'},
-     {{5, 7}, {7, 6}, 'O'},
-     {{7, 7}, {6, 0}, 'P'},
-     {{0, 0}, {0, 0}, 'b'}},
-    // Add up to 36 levels here...
-};
-const int TOTAL_LEVELS = 3; // Update this as you add more levels
+/*
+ * -- Level Data --
+ * Now using string array notation with '-' for empty spaces.
+ */
+
+// Level 1 (index 0)
+const char *level_01[8] = {
+    "----R---",
+    "---P-GB-",
+    "----BG--",
+    "---Y-R--",
+    "----B---",
+    "-----R--",
+    "--------",
+    "-Y------"};
+
+const char *level_02[8] = {
+    "-R-G----",
+    "------B-",
+    "--------",
+    "R-YGB---",
+    "--------",
+    "P---C-B-",
+    "--------",
+    "-P-YC---"};
+
+const char *level_03[8] = {
+    "--R-----",
+    "----G-G-",
+    "---B----",
+    "--------",
+    "----YP--",
+    "----C-Y-",
+    "--R-----",
+    "-------P"};
+
+const char *level_04[8] = {
+    "R-------",
+    "-------G",
+    "----B---",
+    "--Y---P-",
+    "-----R-C",
+    "--P-Y---",
+    "--B---G-",
+    "--------"};
+
+const char *level_05[8] = {
+    "-------R",
+    "----G---",
+    "--------",
+    "--B-Y-Y-",
+    "--P---C-",
+    "--------",
+    "--R-----",
+    "--G-B-P-"};
+
+const char *level_06[8] = {
+    "R------B",
+    "G---Y---",
+    "P-------",
+    "--------",
+    "--------",
+    "-----C-O",
+    "--B-G---",
+    "--P-R-Y-"};
+
+const char *level_07[8] = {
+    "-------R",
+    "G----B--",
+    "---Y-C--",
+    "--P---O-",
+    "--B-Y---",
+    "--------",
+    "--R-----",
+    "--------"};
+
+const char *level_08[8] = {
+    "------RG",
+    "--------",
+    "--B-----",
+    "--------",
+    "-----Y--",
+    "--P-C-O-",
+    "--G-B-Y-",
+    "------P-"};
+
+const char *level_09[8] = {
+    "--------",
+    "--R-G---",
+    "--B-----",
+    "G---Y---",
+    "P-C-O---",
+    "R-B-----",
+    "------Y-",
+    "--------"};
+
+const char *level_10[8] = {
+    "----R-RB",
+    "--Y---G-",
+    "--------",
+    "--P-----",
+    "--B-C-Y-",
+    "--------",
+    "------G-",
+    "P-------"};
+
+const char *level_11[8] = {
+    "------RG",
+    "------B-",
+    "-----Y--",
+    "----P-B-",
+    "--R-C---",
+    "----O-C-",
+    "------Y-",
+    "G-P-O---"};
+
+const char *level_12[8] = {
+    "--R---G-",
+    "-----B--",
+    "------Y-",
+    "--P-----",
+    "-------C",
+    "--G-B-O-",
+    "------Y-",
+    "-----R--"};
+
+const char *level_13[8] = {
+    "G------R",
+    "--------",
+    "----B-Y-",
+    "------P-",
+    "-----C--",
+    "--B-O---",
+    "R---C-Y-",
+    "--------"};
+
+const char *level_14[8] = {
+    "--R-----",
+    "-----G--",
+    "------B-",
+    "----Y---",
+    "------PC",
+    "--B-G---",
+    "--------",
+    "R---Y-P-"};
+
+const char *level_15[8] = {
+    "--R-----",
+    "--------",
+    "-----GB-",
+    "------Y-",
+    "----PC--",
+    "-------O",
+    "----B-RG",
+    "----Y---"};
+
+const char *level_16[8] = {
+    "R------G",
+    "-----B--",
+    "-----Y--",
+    "--P---C-",
+    "B-Y-----",
+    "R-P-----",
+    "--O-C-G-",
+    "--------"};
+
+const char *level_17[8] = {
+    "-----R-B",
+    "--G-Y-P-",
+    "----C---",
+    "-----O--",
+    "------B-",
+    "--------",
+    "--R-Y---",
+    "--G-----"};
+
+const char *level_18[8] = {
+    "R------B",
+    "---YPC--",
+    "------O-",
+    "--------",
+    "--G-----",
+    "-----B--",
+    "--R-Y-PG",
+    "----C---"};
+
+const char *level_19[8] = {
+    "--RG----",
+    "--B-----",
+    "----Y-P-",
+    "--C-O---",
+    "------B-",
+    "------P-",
+    "--------",
+    "R-C-----"};
+
+const char *level_20[8] = {
+    "G---R---",
+    "--P-B-Y-",
+    "--C-----",
+    "--O-----",
+    "----R---",
+    "----B---",
+    "P------Y",
+    "O-C---G-"};
+
+const char *level_21[8] = {
+    "--------",
+    "--C----R",
+    "-------B",
+    "-----Y-Y",
+    "--------",
+    "---P-O--",
+    "----GRBC",
+    "----P-O-"};
+
+const char *level_22[8] = {
+    "--------",
+    "--RGY---",
+    "------B-",
+    "--C-P---",
+    "--O-----",
+    "--Y-B---",
+    "--R-----",
+    "----G-C-"};
+
+const char *level_23[8] = {
+    "----R---",
+    "--Y----B",
+    "--O-C---",
+    "--G---P-",
+    "--------",
+    "--B-----",
+    "-----YRG",
+    "--------"};
+
+const char *level_24[8] = {
+    "-----RGY",
+    "-----B-B",
+    "---P----",
+    "------CY",
+    "---O-R--",
+    "------B-",
+    "--C-P---",
+    "--------"};
+
+const char *level_25[8] = {
+    "-------R",
+    "--B-B---",
+    "---G---Y",
+    "--P---C-",
+    "----RO--",
+    "--------",
+    "-------B",
+    "-----Y-P"};
+
+const char *level_26[8] = {
+    "-----R--",
+    "------G-",
+    "------B-",
+    "----Y---",
+    "--C-----",
+    "--P-B---",
+    "--O-----",
+    "----R---"};
+
+const char *level_27[8] = {
+    "--R-----",
+    "--G-----",
+    "--BY-BY-",
+    "--------",
+    "------P-",
+    "--C-O---",
+    "----P-C-",
+    "-------R"};
+
+const char *level_28[8] = {
+    "-------R",
+    "------GY",
+    "--C-B---",
+    "------P-",
+    "----O-B-",
+    "--------",
+    "--R-P-GY",
+    "----C---"};
+
+const char *level_29[8] = {
+    "--------",
+    "--R-----",
+    "--G----B",
+    "--Y-C---",
+    "--P-O---",
+    "-----B--",
+    "--CR-P-G",
+    "--O-----"};
+
+const char *level_30[8] = {
+    "----R--B",
+    "--GY----",
+    "----P-C-",
+    "----O---",
+    "------B-",
+    "-----Y-P",
+    "--R-----",
+    "--------"};
+
+const char *level_31[8] = {
+    "R-------",
+    "----YCP-",
+    "--------",
+    "--B-O---",
+    "----G---",
+    "--R-B-YC",
+    "------PO",
+    "--------"};
+
+const char *level_32[8] = {
+    "-------R",
+    "--C----Y",
+    "----G---",
+    "----B---",
+    "P-RGYB--",
+    "--------",
+    "--------",
+    "P-C-----"};
+
+const char *level_33[8] = {
+    "--------",
+    "--R-----",
+    "--C-G-B-",
+    "--Y-----",
+    "-----P--",
+    "------O-",
+    "--P-R-O-",
+    "----B---"};
+
+const char *level_34[8] = {
+    "--------",
+    "------RB",
+    "-----Y--",
+    "--P-C---",
+    "-----Y-G",
+    "------B-",
+    "G---R---",
+    "P-C-----"};
+
+const char *level_35[8] = {
+    "--------",
+    "------RG",
+    "--B-Y-B-",
+    "------P-",
+    "----C---",
+    "------O-",
+    "--R-P---",
+    "----G-Y-"};
+
+const char *level_36[8] = {
+    "-----R--",
+    "--GB----",
+    "-----Y-P",
+    "----C---",
+    "------BO",
+    "--------",
+    "--R-----",
+    "--G-Y---"};
+
+// Array of all level pointers
+const char **all_levels[] = {
+    level_01,
+    level_02};
+const int TOTAL_LEVELS = sizeof(all_levels) / sizeof(all_levels[0]);
+
+// Helper: check if a char is a valid color code (not '-' or 'b')
+bool isValidColorChar(char c)
+{
+  return c != '-' && c != 'b';
+}
+
+// Parse a level string array into DotPair array
+void parseLevel(const char *level[8], DotPair *outPairs, int *outNumPairs)
+{
+  int found = 0;
+  // For each color, find both positions
+  for (char color = 'A'; color <= 'Z'; ++color)
+  {
+    int count = 0;
+    Point pts[2];
+    for (int r = 0; r < 8; ++r)
+    {
+      for (int c = 0; c < 8; ++c)
+      {
+        if (level[r][c] == color)
+        {
+          if (count < 2)
+          {
+            pts[count].r = r;
+            pts[count].c = c;
+          }
+          count++;
+        }
+      }
+    }
+    if (count == 2)
+    {
+      outPairs[found].start = pts[0];
+      outPairs[found].end = pts[1];
+      outPairs[found].colorCode = color;
+      found++;
+    }
+  }
+  // Also check for lowercase (for e.g. 'p', 'o', etc.)
+  for (char color = 'a'; color <= 'z'; ++color)
+  {
+    if (color == 'b')
+      continue; // skip black
+    int count = 0;
+    Point pts[2];
+    for (int r = 0; r < 8; ++r)
+    {
+      for (int c = 0; c < 8; ++c)
+      {
+        if (level[r][c] == color)
+        {
+          if (count < 2)
+          {
+            pts[count].r = r;
+            pts[count].c = c;
+          }
+          count++;
+        }
+      }
+    }
+    if (count == 2)
+    {
+      outPairs[found].start = pts[0];
+      outPairs[found].end = pts[1];
+      outPairs[found].colorCode = color;
+      found++;
+    }
+  }
+  *outNumPairs = found;
+}
+
+DotPair currentDotPairs[MAX_DOT_PAIRS];
 
 // -- Game State Variables --
 CRGB gameGrid[MATRIX_HEIGHT][MATRIX_WIDTH];
@@ -182,18 +585,12 @@ void loadLevel(int levelNum)
 
   memset(gameGrid, 0, sizeof(gameGrid)); // Clear the grid memory
 
-  // Find the number of dot pairs for this level
-  numDotPairs = 0;
-  for (int i = 0; i < MAX_DOT_PAIRS; i++)
-  {
-    if (getColor(levels[levelNum][i].colorCode) == CRGB::Black)
-      break;
-    numDotPairs++;
-  }
+  // Parse the level string array into DotPairs
+  parseLevel(all_levels[levelNum], currentDotPairs, &numDotPairs);
 
   for (int i = 0; i < numDotPairs; i++)
   {
-    const DotPair p = levels[levelNum][i];
+    const DotPair p = currentDotPairs[i];
     CRGB color = getColor(p.colorCode);
     gameGrid[p.start.r][p.start.c] = color;
     gameGrid[p.end.r][p.end.c] = color;
@@ -230,7 +627,7 @@ void findNextIncompletePath()
 
 void clearCurrentPath()
 {
-  CRGB activeColor = getColor(levels[currentLevel][activeDotIndex].colorCode);
+  CRGB activeColor = getColor(currentDotPairs[activeDotIndex].colorCode);
   for (int r = 0; r < MATRIX_HEIGHT; r++)
   {
     for (int c = 0; c < MATRIX_WIDTH; c++)
@@ -239,10 +636,10 @@ void clearCurrentPath()
       {
         // Don't erase the start/end points
         bool isEndpoint =
-            (r == levels[currentLevel][activeDotIndex].start.r &&
-             c == levels[currentLevel][activeDotIndex].start.c) ||
-            (r == levels[currentLevel][activeDotIndex].end.r &&
-             c == levels[currentLevel][activeDotIndex].end.c);
+            (r == currentDotPairs[activeDotIndex].start.r &&
+             c == currentDotPairs[activeDotIndex].start.c) ||
+            (r == currentDotPairs[activeDotIndex].end.r &&
+             c == currentDotPairs[activeDotIndex].end.c);
         if (!isEndpoint)
         {
           gameGrid[r][c] = CRGB::Black;
@@ -251,7 +648,7 @@ void clearCurrentPath()
     }
   }
   // Reset cursor to the start of the path
-  currentPositions[activeDotIndex] = levels[currentLevel][activeDotIndex].start;
+  currentPositions[activeDotIndex] = currentDotPairs[activeDotIndex].start;
 }
 
 void restartCurrentLevel()
@@ -282,10 +679,6 @@ void handleInput()
 
   int xVal = analogRead(JOYSTICK_X_PIN);
   int yVal = analogRead(JOYSTICK_Y_PIN);
-  Serial.print("Joystick X: ");
-  Serial.print(xVal);
-  Serial.print("  Y: ");
-  Serial.println(yVal);
 
   int dx = 0, dy = 0;
 
@@ -301,11 +694,6 @@ void handleInput()
   else if (yVal > (4095 - JOYSTICK_DEADZONE))
     yDeviation = abs(yVal - 4095);
 
-  Serial.print("xDeviation: ");
-  Serial.print(xDeviation);
-  Serial.print("  yDeviation: ");
-  Serial.println(yDeviation);
-
   detectRotation(xVal, yVal, xDeviation, yDeviation,
                  lastDirection, rotationStep,
                  lastRotationTime, clockwiseCount);
@@ -316,19 +704,12 @@ void handleInput()
     // Invert X axis: left = +1, right = -1
     dx = (xVal < JOYSTICK_DEADZONE) ? -1 : 1;
     dy = 0;
-    Serial.println("Moving on X axis");
   }
   else if (yDeviation > 0)
   {
     dy = (yVal < JOYSTICK_DEADZONE) ? 1 : -1;
     dx = 0;
-    Serial.println("Moving on Y axis");
   }
-
-  Serial.print("dx: ");
-  Serial.print(dx);
-  Serial.print("  dy: ");
-  Serial.println(dy);
 
   if (dx == 0 && dy == 0)
   {
@@ -352,15 +733,6 @@ void handleInput()
 
   Point currentPos = currentPositions[activeDotIndex];
   Point nextPos = {(uint8_t)(currentPos.r + dy), (uint8_t)(currentPos.c + dx)};
-  Serial.print("CurrentPos: (");
-  Serial.print(currentPos.r);
-  Serial.print(", ");
-  Serial.print(currentPos.c);
-  Serial.print(")  NextPos: (");
-  Serial.print(nextPos.r);
-  Serial.print(", ");
-  Serial.print(nextPos.c);
-  Serial.println(")");
 
   // Boundary check
   if (nextPos.r >= MATRIX_HEIGHT || nextPos.c >= MATRIX_WIDTH)
@@ -369,8 +741,8 @@ void handleInput()
     return;
   }
 
-  CRGB activeColor = getColor(levels[currentLevel][activeDotIndex].colorCode);
-  Point endPoint = levels[currentLevel][activeDotIndex].end;
+  CRGB activeColor = getColor(currentDotPairs[activeDotIndex].colorCode);
+  Point endPoint = currentDotPairs[activeDotIndex].end;
 
   // Check if next spot is the destination
   if (nextPos.r == endPoint.r && nextPos.c == endPoint.c)
@@ -472,7 +844,7 @@ void detectRotation(int xVal, int yVal, int xDeviation, int yDeviation,
 
 void setup()
 {
-  Serial.begin(115200);
+  Serial.begin(460800);
   pinMode(BUTTON_PIN, INPUT_PULLUP);
 
   FastLED.addLeds<WS2812, LED_PIN, GRB>(leds, NUM_LEDS);
@@ -510,7 +882,7 @@ void loop()
       else
       {
         gameGrid[cursorPos.r][cursorPos.c] =
-            getColor(levels[currentLevel][activeDotIndex].colorCode);
+            getColor(currentDotPairs[activeDotIndex].colorCode);
       }
     }
   }
