@@ -94,6 +94,8 @@ int XY(int x, int y)
 void loadLevel(int levelNum)
 {
   FastLED.clear();
+  // brightness
+
   memset(gameGrid, 0, sizeof(gameGrid)); // Clear the grid memory
 
   // Find the number of dot pairs for this level
@@ -264,7 +266,7 @@ void setup()
   pinMode(BUTTON_PIN, INPUT_PULLUP);
 
   FastLED.addLeds<WS2812, LED_PIN, GRB>(leds, NUM_LEDS);
-  FastLED.setBrightness(40); // Start low to protect your eyes and power supply
+  FastLED.setBrightness(5); // Start low to protect your eyes and power supply
 
   loadLevel(currentLevel);
 }
@@ -291,7 +293,7 @@ void loop()
     {
       if (blinkState)
       {
-        gameGrid[cursorPos.r][cursorPos.c] = CRGB::White;
+        gameGrid[cursorPos.r][cursorPos.c] = CRGB::Black;
       }
       else
       {
