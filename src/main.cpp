@@ -27,6 +27,11 @@ CRGB leds[NUM_LEDS];
 #define MOVE_DELAY 200         // Milliseconds between moves
 
 #define BRIGHTNESS 1 // Initial brightness level (0-255)
+
+// -- Control Configuration --
+bool mirror_x = true; // Mirror screen X-axis (joystick L/R)
+bool mirror_y = false; // Mirror screen Y-axis (joystick U/D)
+
 // -- Data Structures --
 struct Point
 {
@@ -620,7 +625,7 @@ void debugPixelSweep()
     }
   }
   drawGrid();
-  delay(500);
+  // delay(00);
 
   // Sweep through all pixels, turning each one red in sequence
   for (int r = 0; r < MATRIX_HEIGHT; r++)
@@ -629,7 +634,7 @@ void debugPixelSweep()
     {
       gameGrid[r][c] = CRGB::Red;
       drawGrid();
-      delay(100);
+      // delay(100);
     }
   }
 }
@@ -756,16 +761,26 @@ void handleInput()
                  lastRotationTime, clockwiseCount);
 
   // The rest of the function is unchanged (original movement logic)
+  // Controls are rotated 90 degrees clockwise to match display
   if (xDeviation > yDeviation && xDeviation > 0)
   {
-    // Invert X axis: left = +1, right = -1
-    dx = (xVal < JOYSTICK_DEADZONE) ? -1 : 1;
-    dy = 0;
+    // Joystick X-axis (L/R) maps to logical Up/Down (dy)
+    dy = (xVal < JOYSTICK_DEADZONE ? -1 : 1);
+    if (mirror_x)
+    {
+      dy = -dy;
+    }
+    dx = 0;
   }
   else if (yDeviation > 0)
   {
-    dy = (yVal < JOYSTICK_DEADZONE) ? 1 : -1;
-    dx = 0;
+    // Joystick Y-axis (U/D) maps to logical Left/Right (dx)
+    dx = (yVal < JOYSTICK_DEADZONE ? 1 : -1);
+    if (mirror_y)
+    {
+      dx = -dx;
+    }
+    dy = 0;
   }
 
   if (dx == 0 && dy == 0)
